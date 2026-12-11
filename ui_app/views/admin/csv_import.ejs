@@ -1,0 +1,206 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+    <aside class="app-sidebar">
+        <div class="sidebar-header">
+            <span class="brand-title">Hostel Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+            <a href="/admin/complaints" class="nav-link">Complaints</a>
+            <a href="/admin/students" class="nav-link">Students</a>
+            <a href="/admin/departments" class="nav-link">Departments</a>
+            <a href="/admin/students/import" class="nav-link active">CSV Import</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="user-avatar" style="background-color: #dc2626;">A</div>
+                <div class="user-meta">
+                    <div class="user-meta-name"><%= user.username %></div>
+                    <div class="user-meta-role">Role: <%= user.role %></div>
+                </div>
+            </div>
+            <a href="/logout" class="btn btn-outline btn-sm btn-block" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);">Sign Out</a>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <header class="app-topbar">
+            <div>
+                <h1 class="page-title">CSV Bulk Student Import</h1>
+            </div>
+            <div>
+                <span class="badge badge-role">Batch Provisioning</span>
+            </div>
+        </header>
+
+        <section class="app-content">
+            <% if (error) { %>
+                <div class="alert alert-error" role="alert">
+                    <span><%= error %></span>
+                </div>
+            <% } %>
+
+            <% if (success) { %>
+                <div class="alert alert-success" role="alert">
+                    <span><%= success %></span>
+                </div>
+            <% } %>
+
+            <% if (importSummary) { %>
+                <div class="card" style="border-color: var(--color-primary-500);">
+                    <div class="card-header" style="background-color: var(--color-slate-50); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h2 class="card-title">Batch Import Results</h2>
+                            <span class="badge <%= importSummary.successCount > 0 ? 'badge-resolved' : 'badge-open' %>">
+                                Processed <%= importSummary.totalRows %> records
+                            </span>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="/admin/students" class="btn btn-primary btn-sm">View All Students</a>
+                            <a href="/admin/students/import" class="btn btn-outline btn-sm">Import Another CSV</a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid" style="margin-bottom: 20px;">
+                            <div class="stat-card">
+                                <div class="stat-label">Imported Successfully</div>
+                                <div class="stat-value" style="color: var(--color-success-600);"><%= importSummary.successCount %></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Rows Skipped</div>
+                                <div class="stat-value <%= importSummary.skippedCount > 0 ? 'stat-value-warning' : '' %>"><%= importSummary.skippedCount %></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Duplicate IDs</div>
+                                <div class="stat-value" style="color: var(--color-danger-600);"><%= importSummary.duplicateCount %></div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-label">Invalid Rows</div>
+                                <div class="stat-value" style="color: var(--color-danger-600);"><%= importSummary.invalidCount %></div>
+                            </div>
+                        </div>
+
+                        <% if (importSummary.errors && importSummary.errors.length > 0) { %>
+                            <div style="background: var(--color-slate-50); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
+                                <h3 style="font-size: 0.875rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
+                                    Processing Exceptions & Skipped Rows:
+                                </h3>
+                                <ul style="margin-left: 20px; font-size: 0.8125rem; color: var(--color-slate-600); line-height: 1.6;">
+                                    <% importSummary.errors.forEach(err => { %>
+                                        <li><%= err %></li>
+                                    <% }) %>
+                                </ul>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+            <% } %>
+
+            <div class="card">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                    <div>
+                        <h2 class="card-title">Upload Students CSV File</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+                            Upload a comma-separated values (.csv) file containing student credentials
+                        </p>
+                    </div>
+                    <a href="/admin/students/sample-csv" class="btn btn-outline btn-sm" download="sample_students_template.csv">
+                        Download Sample Template (.csv)
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form action="/admin/students/import" method="POST" enctype="multipart/form-data" id="csvUploadForm">
+                        <div class="form-group">
+                            <label for="csv_file" class="form-label">Select CSV File</label>
+                            <input 
+                                type="file" 
+                                id="csv_file" 
+                                name="csv_file" 
+                                accept=".csv,text/csv" 
+                                class="form-control" 
+                                required
+                                style="padding-top: 6px;"
+                            >
+                            <div id="fileFeedback" style="display: none; margin-top: 8px; font-size: 0.8125rem; color: var(--color-primary-600); font-weight: 500;"></div>
+                            <p style="font-size: 0.775rem; color: var(--text-muted); margin-top: 6px;">
+                                Maximum file size: 5 MB. Passwords will be securely hashed upon ingestion and will never be exposed.
+                            </p>
+                        </div>
+
+                        <button type="submit" id="csvSubmitBtn" class="btn btn-primary">
+                            Upload and Process CSV
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 class="card-title">Expected CSV Specifications</h2>
+                    <a href="/admin/students/sample-csv" class="btn btn-outline btn-sm" download="sample_students_template.csv">
+                        Download Template
+                    </a>
+                </div>
+                <div class="card-body">
+                    <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 12px;">
+                        The uploaded CSV file must contain a header row with exact columns: <code>student_id</code>, <code>dob</code>, <code>password</code>.
+                    </p>
+
+                    <div style="background: #0f172a; color: #f8fafc; padding: 16px; border-radius: var(--radius-md); font-family: ui-monospace, monospace; font-size: 0.8125rem; line-height: 1.6;">
+student_id,dob,password<br>
+STU001,2005-01-15,password123<br>
+STU002,2004-08-22,password456<br>
+STU003,2005-03-10,securePass789
+                    </div>
+
+                    <div style="margin-top: 16px; font-size: 0.8125rem; color: var(--text-muted); line-height: 1.5;">
+                        <div>• <strong>student_id:</strong> Unique institutional student identifier (required)</div>
+                        <div>• <strong>dob:</strong> Date of birth in YYYY-MM-DD format (optional)</div>
+                        <div>• <strong>password:</strong> Plain-text initial password (hashed with bcrypt immediately; never stored as plain-text)</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const fileInput = document.getElementById('csv_file');
+    const fileFeedback = document.getElementById('fileFeedback');
+    const uploadForm = document.getElementById('csvUploadForm');
+    const submitBtn = document.getElementById('csvSubmitBtn');
+
+    if (fileInput) {
+        fileInput.addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                const sizeKb = Math.round(file.size / 1024);
+                if (!file.name.toLowerCase().endsWith('.csv')) {
+                    alert('Please select a valid .csv file.');
+                    this.value = '';
+                    fileFeedback.style.display = 'none';
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File exceeds maximum allowed size of 5 MB.');
+                    this.value = '';
+                    fileFeedback.style.display = 'none';
+                    return;
+                }
+                fileFeedback.textContent = `Selected: ${file.name} (${sizeKb} KB)`;
+                fileFeedback.style.display = 'block';
+            } else {
+                fileFeedback.style.display = 'none';
+            }
+        });
+    }
+
+    if (uploadForm && submitBtn) {
+        uploadForm.addEventListener('submit', function () {
+            submitBtn.textContent = 'Uploading & Processing...';
+        });
+    }
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,206 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+    <aside class="app-sidebar">
+        <div class="sidebar-header">
+            <span class="brand-title">Hostel Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="nav-link active">Dashboard</a>
+            <a href="/admin/complaints" class="nav-link">Complaints</a>
+            <a href="/admin/students" class="nav-link">Students</a>
+            <a href="/admin/departments" class="nav-link">Departments</a>
+            <a href="/admin/students/import" class="nav-link">CSV Import</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="user-avatar" style="background-color: #dc2626;">A</div>
+                <div class="user-meta">
+                    <div class="user-meta-name"><%= user.username %></div>
+                    <div class="user-meta-role">Role: <%= user.role %></div>
+                </div>
+            </div>
+            <a href="/logout" class="btn btn-outline btn-sm btn-block" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);">Sign Out</a>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <header class="app-topbar">
+            <div>
+                <h1 class="page-title">Executive Dashboard</h1>
+            </div>
+            <div>
+                <span class="badge badge-role">Administrator</span>
+            </div>
+        </header>
+
+        <section class="app-content">
+            <% if (error) { %>
+                <div class="alert alert-error" role="alert">
+                    <span><%= error %></span>
+                </div>
+            <% } %>
+
+            <% if (success) { %>
+                <div class="alert alert-success" role="alert">
+                    <span><%= success %></span>
+                </div>
+            <% } %>
+
+            <div class="stats-grid">
+                <a href="/admin/complaints" class="stat-card" style="text-decoration: none; color: inherit; display: block;">
+                    <div class="stat-label">Total Complaints</div>
+                    <div class="stat-value"><%= stats.totalComplaints %></div>
+                </a>
+                <a href="/admin/complaints?status=Open" class="stat-card" style="text-decoration: none; color: inherit; display: block;">
+                    <div class="stat-label">Open / Pending</div>
+                    <div class="stat-value" style="color: var(--color-warning-600);"><%= stats.openComplaints %></div>
+                </a>
+                <a href="/admin/complaints?status=Resolved" class="stat-card" style="text-decoration: none; color: inherit; display: block;">
+                    <div class="stat-label">Resolved</div>
+                    <div class="stat-value" style="color: var(--color-success-600);"><%= stats.resolvedComplaints %></div>
+                </a>
+                <a href="/admin/students" class="stat-card" style="text-decoration: none; color: inherit; display: block;">
+                    <div class="stat-label">Registered Students</div>
+                    <div class="stat-value"><%= stats.totalStudents %></div>
+                </a>
+                <a href="/admin/departments" class="stat-card" style="text-decoration: none; color: inherit; display: block;">
+                    <div class="stat-label">Departments</div>
+                    <div class="stat-value" style="color: var(--color-primary-600);"><%= stats.totalDepartments %></div>
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Recent System Complaints</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+                            Auto-routed via offline NLP classification
+                        </p>
+                    </div>
+                    <a href="/admin/complaints" class="btn btn-secondary btn-sm">View All Complaints</a>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <% if (recentComplaints.length === 0) { %>
+                        <div style="text-align: center; padding: 36px 20px; color: var(--text-muted);">
+                            No complaints in the system yet.
+                        </div>
+                    <% } else { %>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 70px;">ID</th>
+                                        <th style="width: 110px;">Student ID</th>
+                                        <th>Complaint Details</th>
+                                        <th style="width: 140px;">Department</th>
+                                        <th style="width: 110px;">Status</th>
+                                        <th style="width: 160px;">Date</th>
+                                        <th style="width: 100px; text-align: right;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% recentComplaints.forEach(c => { %>
+                                        <tr>
+                                            <td><strong>#<%= c.id %></strong></td>
+                                            <td><code><%= c.student_id %></code></td>
+                                            <td style="max-width: 320px; word-break: break-word;">
+                                                <%= c.complaint_text %>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-dept" data-dept="<%= c.department_name %>"><%= c.department_name %></span>
+                                            </td>
+                                            <td>
+                                                <span class="badge <%= c.status === 'Resolved' ? 'badge-resolved' : 'badge-open' %>">
+                                                    <%= c.status %>
+                                                </span>
+                                            </td>
+                                            <td style="font-size: 0.8125rem; color: var(--text-muted);">
+                                                <%= c.created_at %>
+                                            </td>
+                                            <td style="text-align: right;">
+                                                <a href="/admin/complaints?search=<%= encodeURIComponent(c.student_id) %>" class="btn btn-outline btn-sm" style="padding: 3px 8px; font-size: 0.75rem;">
+                                                    Inspect
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px;">
+                <div class="card" style="margin-bottom: 0;">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title" style="font-size: 0.95rem;">Recent Student Registrations</h3>
+                            <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+                                Latest student accounts provisioned
+                            </p>
+                        </div>
+                        <a href="/admin/students" class="btn btn-outline btn-sm">Manage All</a>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <% if (!recentStudents || recentStudents.length === 0) { %>
+                            <div style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 0.875rem;">
+                                No students registered yet.
+                            </div>
+                        <% } else { %>
+                            <div class="table-responsive">
+                                <table class="data-table" style="font-size: 0.8125rem;">
+                                    <thead>
+                                        <tr>
+                                            <th>Student ID</th>
+                                            <th>Date of Birth</th>
+                                            <th style="text-align: right;">Registered</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% recentStudents.forEach(s => { %>
+                                            <tr>
+                                                <td><code><%= s.student_id || s.user_id %></code></td>
+                                                <td style="color: var(--text-secondary);"><%= s.dob || '-' %></td>
+                                                <td style="text-align: right; color: var(--text-muted); font-size: 0.775rem;"><%= s.created_at ? s.created_at.split(' ')[0] : '-' %></td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 0;">
+                    <div class="card-header">
+                        <h3 class="card-title" style="font-size: 0.95rem;">Administrative Tools</h3>
+                    </div>
+                    <div class="card-body" style="display: flex; flex-direction: column; gap: 14px;">
+                        <div style="padding: 12px; background: var(--color-slate-50); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                            <div style="font-weight: 600; font-size: 0.875rem; margin-bottom: 4px;">Student Provisioning</div>
+                            <p style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 8px;">
+                                Add individual students or batch import using a CSV spreadsheet.
+                            </p>
+                            <div style="display: flex; gap: 8px;">
+                                <a href="/admin/students" class="btn btn-secondary btn-sm">Register Student</a>
+                                <a href="/admin/students/import" class="btn btn-outline btn-sm">Bulk CSV Import</a>
+                            </div>
+                        </div>
+
+                        <div style="padding: 12px; background: var(--color-slate-50); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                            <div style="font-weight: 600; font-size: 0.875rem; margin-bottom: 4px;">Department Administration</div>
+                            <p style="font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 8px;">
+                                Manage accounts for Electrical, Plumbing, Cleaning, Internet, and Maintenance.
+                            </p>
+                            <a href="/admin/departments" class="btn btn-secondary btn-sm">Manage Department Accounts</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,437 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+    <aside class="app-sidebar">
+        <div class="sidebar-header">
+            <span class="brand-title">Hostel Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+            <a href="/admin/complaints" class="nav-link">Complaints</a>
+            <a href="/admin/students" class="nav-link">Students</a>
+            <a href="/admin/departments" class="nav-link active">Departments</a>
+            <a href="/admin/students/import" class="nav-link">CSV Import</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="user-avatar" style="background-color: #dc2626;">A</div>
+                <div class="user-meta">
+                    <div class="user-meta-name"><%= user.username %></div>
+                    <div class="user-meta-role">Role: <%= user.role %></div>
+                </div>
+            </div>
+            <a href="/logout" class="btn btn-outline btn-sm btn-block" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);">Sign Out</a>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <header class="app-topbar">
+            <div>
+                <h1 class="page-title">Department Management</h1>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openAddDeptModal()">
+                    + Add Department
+                </button>
+            </div>
+        </header>
+
+        <section class="app-content">
+            <% if (error) { %>
+                <div class="alert alert-error" role="alert">
+                    <span><%= error %></span>
+                </div>
+            <% } %>
+
+            <% if (success) { %>
+                <div class="alert alert-success" role="alert">
+                    <span><%= success %></span>
+                </div>
+            <% } %>
+
+            <% const nlpCats = (typeof supportedNlpCategories !== 'undefined' && Array.isArray(supportedNlpCategories)) ? supportedNlpCategories : (typeof allowedDepartments !== 'undefined' ? allowedDepartments : []); %>
+            <div style="background: var(--color-slate-50); border: 1px solid var(--border-color); border-left: 4px solid var(--color-primary-500); padding: 14px 18px; border-radius: var(--radius-md); margin-bottom: 20px; font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.5;">
+                <strong>NLP Model Synchronized Routing:</strong> Department creation is strictly synchronized with your trained NLP classification model. The machine learning pipeline dynamically classifies complaints across <%= nlpCats.length %> trained institutional categories without regex or keyword heuristics.
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                    <div>
+                        <h2 class="card-title">Trained NLP Model Categories</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+                            Supported classification classes discovered dynamically from the active ML classifier
+                        </p>
+                    </div>
+                    <div>
+                        <span class="badge badge-role" style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
+                            <%= nlpCats.length %> Model Categories Synced
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <% nlpCats.forEach(cat => { 
+                            const isRegistered = departmentList.some(d => d.name.toLowerCase() === cat.toLowerCase());
+                        %>
+                            <div class="nlp-cat-chip <%= isRegistered ? 'nlp-cat-active' : '' %>">
+                                <span class="nlp-cat-label <%= isRegistered ? 'nlp-cat-label-active' : '' %>">
+                                    <%= cat %>
+                                </span>
+                                <% if (isRegistered) { %>
+                                    <span style="font-size: 0.6875rem; padding: 2px 6px; background: #dcfce7; color: #15803d; border-radius: 4px; font-weight: 500;">
+                                        Active
+                                    </span>
+                                <% } else { %>
+                                    <button 
+                                        type="button" 
+                                        onclick="prefillAndOpenModal('<%= cat %>')" 
+                                        style="font-size: 0.6875rem; padding: 2px 8px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; border-radius: 4px; cursor: pointer; font-weight: 600;"
+                                        title="Register <%= cat %> as an active department"
+                                    >
+                                        + Add
+                                    </button>
+                                <% } %>
+                            </div>
+                        <% }) %>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2 class="card-title">Registered Departments Directory</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+                            Active departments available across the institution
+                        </p>
+                    </div>
+                    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+                        <%= departmentList.length %> registered departments
+                    </span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 60px;">S.No</th>
+                                    <th>Department Name</th>
+                                    <th style="width: 160px;">Model Support</th>
+                                    <th style="width: 140px;">Staff Accounts</th>
+                                    <th style="width: 140px;">Complaints</th>
+                                    <th style="width: 160px; text-align: right;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% departmentList.forEach((dept, index) => { 
+                                    const isSupportedByModel = supportedNlpCategories.some(c => c.toLowerCase() === dept.name.toLowerCase());
+                                %>
+                                    <tr>
+                                        <td><strong><%= index + 1 %></strong></td>
+                                        <td>
+                                            <span style="font-weight: 600; color: var(--text-primary);"><%= dept.name %></span>
+                                        </td>
+                                        <td>
+                                            <% if (isSupportedByModel) { %>
+                                                <span class="badge badge-dept" data-dept="<%= dept.name %>">NLP Model Trained</span>
+                                            <% } else { %>
+                                                <span class="badge badge-role" style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca;">Custom / Untrained</span>
+                                            <% } %>
+                                        </td>
+                                        <td>
+                                            <code><%= dept.account_count %> account(s)</code>
+                                        </td>
+                                        <td>
+                                            <span style="font-size: 0.8125rem; color: var(--text-secondary);"><%= dept.complaint_count %> assigned</span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            <button 
+                                                type="button" 
+                                                class="btn btn-outline btn-sm" 
+                                                onclick="selectDeptForAccount('<%= dept.name %>')"
+                                                title="Provision user account for <%= dept.name %>"
+                                            >
+                                                Assign Account
+                                            </button>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="provisionCard">
+                <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h2 class="card-title">Provision Department User Account</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+                            Create login credentials for department personnel
+                        </p>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="openAddDeptModal()">
+                        + New Department
+                    </button>
+                </div>
+                <div class="card-body">
+                    <form action="/admin/departments" method="POST" autocomplete="off" id="deptAccountForm">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="user_id" class="form-label">Department User ID</label>
+                                <input 
+                                    type="text" 
+                                    id="user_id" 
+                                    name="user_id" 
+                                    class="form-control" 
+                                    placeholder="e.g. dept_cleaning_1" 
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="department_name" class="form-label">Authorized Department</label>
+                                <select id="department_name" name="department_name" class="form-control" required>
+                                    <option value="" disabled selected>Select an Authorized Department</option>
+                                    <% allowedDepartments.forEach(dept => { %>
+                                        <option value="<%= dept %>"><%= dept %></option>
+                                    <% }) %>
+                                </select>
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="password" class="form-label">Initial Password</label>
+                                <input 
+                                    type="password" 
+                                    id="password" 
+                                    name="password" 
+                                    class="form-control" 
+                                    placeholder="Enter secure password" 
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                            <button type="submit" class="btn btn-primary">
+                                Create Department Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Active Department Staff Accounts</h2>
+                    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+                        <%= departments.length %> accounts provisioned
+                    </span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <% if (departments.length === 0) { %>
+                        <div style="text-align: center; padding: 48px 24px; color: var(--text-muted);">
+                            No department accounts provisioned yet.
+                        </div>
+                    <% } else { %>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 65px;">S.No</th>
+                                        <th>User ID</th>
+                                        <th>Assigned Department</th>
+                                        <th>Role</th>
+                                        <th>Provisioned Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% departments.forEach((d, index) => { %>
+                                        <tr>
+                                            <td><strong><%= index + 1 %></strong></td>
+                                            <td><strong><%= d.user_id %></strong></td>
+                                            <td>
+                                                <span class="badge badge-dept" data-dept="<%= d.department_name %>"><%= d.department_name %></span>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-role">Department</span>
+                                            </td>
+                                            <td style="font-size: 0.8125rem; color: var(--text-muted);">
+                                                <%= d.created_at %>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="addDeptModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(2px); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: #ffffff; border-radius: var(--radius-lg); width: 100%; max-width: 520px; box-shadow: var(--shadow-xl); border: 1px solid var(--border-color); overflow: hidden;">
+        <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">Add New Department</h3>
+            <button type="button" onclick="closeAddDeptModal()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+        </div>
+        <form action="/admin/departments/new" method="POST" autocomplete="off" id="newDeptForm">
+            <div style="padding: 24px;">
+                <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 16px;">
+                    Department names must match a category supported by the trained NLP model. Select from the supported list or enter the title.
+                </p>
+
+                <div class="form-group">
+                    <label for="new_dept_name" class="form-label">Supported NLP Category</label>
+                    <input 
+                        type="text" 
+                        id="new_dept_name" 
+                        name="name" 
+                        class="form-control" 
+                        list="nlpCategoriesList"
+                        placeholder="Choose or type a supported category..." 
+                        required
+                        minlength="2"
+                        maxlength="50"
+                    >
+                    <datalist id="nlpCategoriesList">
+                        <% nlpCats.forEach(cat => { %>
+                            <option value="<%= cat %>"><%= cat %></option>
+                        <% }) %>
+                    </datalist>
+                    <span id="nameCheckFeedback" style="font-size: 0.775rem; color: var(--text-muted); margin-top: 4px; display: block;">
+                        Case-insensitive duplicate check and model category validation applied
+                    </span>
+                </div>
+
+                <div style="margin-top: 16px; padding: 12px; background: var(--color-slate-50); border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                    <div style="font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">
+                        Initial Account Credentials (Optional)
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label for="new_dept_user_id" class="form-label" style="font-size: 0.75rem;">Department User ID</label>
+                        <input 
+                            type="text" 
+                            id="new_dept_user_id" 
+                            name="user_id" 
+                            class="form-control" 
+                            placeholder="e.g. dept_air_conditioning"
+                        >
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="new_dept_password" class="form-label" style="font-size: 0.75rem;">Password</label>
+                        <input 
+                            type="password" 
+                            id="new_dept_password" 
+                            name="password" 
+                            class="form-control" 
+                            placeholder="e.g. dept123"
+                        >
+                    </div>
+                </div>
+            </div>
+
+            <div style="padding: 16px 24px; background: var(--color-slate-50); border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeAddDeptModal()">Cancel</button>
+                <button type="submit" id="createDeptSubmitBtn" class="btn btn-primary btn-sm">Create Department</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="application/json" id="deptDataIsland">
+<%- JSON.stringify({ existingDeptNames: (typeof allowedDepartments !== 'undefined' && Array.isArray(allowedDepartments) ? allowedDepartments : []).map(d => d.toLowerCase()), supportedNlpCategories: nlpCats }) %>
+</script>
+
+<script>
+    const __deptData = JSON.parse(document.getElementById('deptDataIsland').textContent);
+    const existingDeptNames = __deptData.existingDeptNames;
+    const supportedNlpCategories = __deptData.supportedNlpCategories;
+    const supportedLower = supportedNlpCategories.map(c => c.toLowerCase());
+
+    function openAddDeptModal() {
+        const modal = document.getElementById('addDeptModal');
+        modal.style.display = 'flex';
+        const nameInput = document.getElementById('new_dept_name');
+        if (nameInput) {
+            setTimeout(() => nameInput.focus(), 50);
+        }
+    }
+
+    function closeAddDeptModal() {
+        document.getElementById('addDeptModal').style.display = 'none';
+    }
+
+    function prefillAndOpenModal(catName) {
+        openAddDeptModal();
+        const nameInput = document.getElementById('new_dept_name');
+        if (nameInput) {
+            nameInput.value = catName;
+            validateDeptInput();
+        }
+    }
+
+    function selectDeptForAccount(deptName) {
+        const select = document.getElementById('department_name');
+        if (select) {
+            select.value = deptName;
+            document.getElementById('provisionCard').scrollIntoView({ behavior: 'smooth' });
+            const userIdInput = document.getElementById('user_id');
+            if (userIdInput) userIdInput.focus();
+        }
+    }
+
+    // Live validation against both duplicate registered departments and supported NLP categories
+    const newDeptNameInput = document.getElementById('new_dept_name');
+    const feedback = document.getElementById('nameCheckFeedback');
+    const submitBtn = document.getElementById('createDeptSubmitBtn');
+
+    function validateDeptInput() {
+        if (!newDeptNameInput || !feedback) return;
+        const val = newDeptNameInput.value.trim();
+        const valLower = val.toLowerCase();
+
+        if (!val) {
+            feedback.textContent = 'Case-insensitive duplicate check and model category validation applied';
+            feedback.style.color = 'var(--text-muted)';
+            if (submitBtn) submitBtn.disabled = false;
+            return;
+        }
+
+        if (existingDeptNames.includes(valLower)) {
+            feedback.textContent = `Warning: '${val}' is already registered in the institution.`;
+            feedback.style.color = 'var(--color-danger-600)';
+            if (submitBtn) submitBtn.disabled = true;
+            return;
+        }
+
+        const matchIdx = supportedLower.indexOf(valLower);
+        if (matchIdx === -1) {
+            feedback.textContent = `Error: '${val}' is not in the trained NLP model categories.`;
+            feedback.style.color = 'var(--color-danger-600)';
+            if (submitBtn) submitBtn.disabled = true;
+            return;
+        }
+
+        // Canonical match found
+        const canonical = supportedNlpCategories[matchIdx];
+        feedback.textContent = `Supported NLP Category: '${canonical}' ready to register.`;
+        feedback.style.color = 'var(--color-success-600)';
+        if (submitBtn) submitBtn.disabled = false;
+    }
+
+    if (newDeptNameInput) {
+        newDeptNameInput.addEventListener('input', validateDeptInput);
+    }
+
+    window.addEventListener('click', (e) => {
+        const modal = document.getElementById('addDeptModal');
+        if (e.target === modal) {
+            closeAddDeptModal();
+        }
+    });
+</script>
+
+<%- include('../partials/footer') %>

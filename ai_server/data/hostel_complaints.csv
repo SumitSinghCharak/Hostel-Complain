@@ -1,0 +1,139 @@
+complaint,category
+The fan in my room is not working,Electrical
+Tube light is flickering and not turning on,Electrical
+Switch board is damaged and sparking,Electrical
+One of the plug points is not supplying power,Electrical
+The main light switch is loose,Electrical
+Heater is not working,Electrical
+There is a short circuit in the room,Electrical
+Ceiling fan makes a loud noise,Electrical
+Power socket in room 204 is burnt,Electrical
+Exhaust fan in washroom stopped spinning,Electrical
+Tap is leaking continuously,Plumbing
+Bathroom water problem no supply,Plumbing
+Shower is not working properly,Plumbing
+Toilet flush is broken,Plumbing
+Drain is clogged in the washroom,Plumbing
+Water is dripping from the ceiling pipe,Plumbing
+Washbasin pipe is broken and leaking,Plumbing
+Hot water pipe valve is jammed,Plumbing
+The faucet is jammed and not turning,Plumbing
+Water pressure in bathroom is very low,Plumbing
+Room is dirty and needs sweeping,Cleaning
+Bathroom needs cleaning urgently,Cleaning
+Corridors are very dusty and uncleaned,Cleaning
+Floor has not been mopped this week,Cleaning
+Spider webs in the corners of the room,Cleaning
+Common room needs to be cleaned,Cleaning
+Window panes are dirty and covered in dust,Cleaning
+Dust accumulated in hallway stairway,Cleaning
+Bathroom tiles are slippery and unwashed,Cleaning
+Balcony floor needs thorough washing,Cleaning
+WiFi is not working in my room,Internet
+Internet connection is very slow,Internet
+Hostel WiFi disconnects frequently,Internet
+Router light is red no internet,Internet
+Cannot connect to the campus network,Internet
+Ping is too high for the internet,Internet
+WiFi signal is very weak on 2nd floor,Internet
+Authentication fails for hostel WiFi,Internet
+LAN port in my room is broken,Internet
+Network drops every 5 minutes,Internet
+Cupboard door is broken and won't close,Maintenance
+Room furniture is damaged,Maintenance
+Window glass needs repair,Maintenance
+Bed frame is squeaky and loose,Maintenance
+The study table is wobbly and unstable,Maintenance
+Curtain rod has fallen down,Maintenance
+Wall paint is peeling off,Maintenance
+Mosquito net on window has a hole,Maintenance
+Door hinges are rusted and creaking,Maintenance
+Bookshelf rack is hanging loose,Maintenance
+My room's AC is not cooling properly,Air Conditioning
+Air conditioning unit is blowing warm air,Air Conditioning
+The AC compressor in room 302 makes rattling noise,Air Conditioning
+AC remote control sensor is not responding,Air Conditioning
+Water is dripping inside the room from AC indoor unit,Air Conditioning
+Air conditioner does not switch on at all,Air Conditioning
+Central AC duct is blowing foul smell,Air Conditioning
+AC thermostat is broken room is too hot,Air Conditioning
+Common room television is not turning on,Common Area
+Sofa in student recreation lounge is torn,Common Area
+Table tennis table in common hall is broken,Common Area
+Lounge lights are not functioning,Common Area
+Common area chairs are missing and damaged,Common Area
+Induction stove in floor pantry is broken,Common Kitchen
+Microwave in student kitchen is not heating,Common Kitchen
+Water filter tap in pantry sink is broken,Common Kitchen
+Kitchen sink drain is clogged with residue,Common Kitchen
+Electric kettle in student kitchenette is faulty,Common Kitchen
+Elevator is stuck on the 3rd floor,Elevator
+Hostel lift doors are jammed and not closing,Elevator
+Lift buttons are not responding on ground floor,Elevator
+Elevator jerks violently while moving down,Elevator
+Emergency alarm in elevator is not functioning,Elevator
+Food served in the mess is cold and stale,Food/Mess
+Dinner curry was spoiled and tasted sour,Food/Mess
+Mess dining hall tables are dirty and uncleaned,Food/Mess
+Found insects in mess food vegetables,Food/Mess
+Drinking water glass in mess hall is unwashed,Food/Mess
+Hostel fee receipt not updated in portal,Hostel Administration
+Room allotment letter has not been signed by warden,Hostel Administration
+Night curfew entry gate pass approval pending,Hostel Administration
+Need duplicate room key issued from office,Hostel Administration
+Administrative clearance for semester vacation,Hostel Administration
+Geyser is not heating water in bathroom,Hot Water
+No hot water coming from morning shower taps,Hot Water
+Geyser indicator light is off no hot water,Hot Water
+Solar water heater on rooftop not providing warm water,Hot Water
+Hot water temperature is freezing cold,Hot Water
+Washing machine on 1st floor is not spinning,Laundry
+Laundry dryer is making grinding noise and smoking,Laundry
+Washing machine drain pipe is leaking laundry room flooded,Laundry
+Coin box jammed on laundry washing machine,Laundry
+Clothes iron board in laundry room is broken,Laundry
+First aid box in corridor is empty,Medical/First Aid
+Need emergency thermometer and paracetamol,Medical/First Aid
+No antiseptic lotion or bandages in medical kit,Medical/First Aid
+Wheelchair at hostel entrance has a flat tire,Medical/First Aid
+Health emergency stretcher missing from lobby,Medical/First Aid
+Mosquitoes everywhere in corridor please fog,Mosquito/Pest Control
+Cockroach infestation in bathroom drain,Mosquito/Pest Control
+Bedbugs found on mattress in room 112,Mosquito/Pest Control
+Ant infestation around room window sill,Mosquito/Pest Control
+Rats seen running in corridor at night,Mosquito/Pest Control
+Loud music playing in adjoining room after midnight,Noise/Disturbance
+Students shouting in corridor disturbing exam study,Noise/Disturbance
+Excessive shouting and banging doors at 2 AM,Noise/Disturbance
+Neighboring room playing guitar on loudspeaker,Noise/Disturbance
+Severe commotion and disturbance in corridor,Noise/Disturbance
+Bicycle parked in hostel stand was scratched,Parking
+Hostel parking lot lights are not working at night,Parking
+Two-wheeler parking space is blocked by debris,Parking
+Car parking boom barrier is jammed,Parking
+Bicycle tire was deflated in parking shed,Parking
+Room door lock is jammed from outside,Room/Facilities
+Lost room padlock key need lock replaced,Room/Facilities
+Ceiling plaster peeling in bedroom,Room/Facilities
+Mirror in room wardrobe is cracked,Room/Facilities
+Door stopper is missing door slams with wind,Room/Facilities
+Someone broke into room and stole laptop,Security
+Wallet and watch stolen from hostel room,Security
+Security guard absent at main hostel gate,Security
+CCTV camera on 2nd floor corridor is turned off,Security
+Unauthorized strangers seen roaming near hostel block,Security
+Study room AC and tube lights are not working,Study Room
+Reading table chairs in quiet study hall broken,Study Room
+Study room door makes screeching noise,Study Room
+Not enough chairs in 24-hour study hall,Study Room
+Study room window latch broken letting in rain,Study Room
+Garbage has not been collected for two days,Waste Management
+Dustbins in hallway are overflowing with trash,Waste Management
+Foul smell coming from uncollected garbage bags,Waste Management
+Sanitary waste bin is full and neglected,Waste Management
+Trash dumped near emergency exit stairs,Waste Management
+Water cooler on 2nd floor is dispensing warm water,Water Cooler/Drinking Water
+Drinking water cooler filter tastes like chlorine,Water Cooler/Drinking Water
+Water dispenser tap is continuously dripping,Water Cooler/Drinking Water
+Water cooler machine is not cooling water,Water Cooler/Drinking Water
+No drinking water available in cooler on 3rd floor,Water Cooler/Drinking Water

@@ -1,0 +1,157 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+    <aside class="app-sidebar">
+        <div class="sidebar-header">
+            <span class="brand-title">Hostel Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+            <a href="/admin/complaints" class="nav-link">Complaints</a>
+            <a href="/admin/students" class="nav-link active">Students</a>
+            <a href="/admin/departments" class="nav-link">Departments</a>
+            <a href="/admin/students/import" class="nav-link">CSV Import</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="user-avatar" style="background-color: #dc2626;">A</div>
+                <div class="user-meta">
+                    <div class="user-meta-name"><%= user.username %></div>
+                    <div class="user-meta-role">Role: <%= user.role %></div>
+                </div>
+            </div>
+            <a href="/logout" class="btn btn-outline btn-sm btn-block" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);">Sign Out</a>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <header class="app-topbar">
+            <div>
+                <h1 class="page-title">Student Management</h1>
+            </div>
+            <div>
+                <a href="/admin/students/import" class="btn btn-secondary btn-sm">
+                    Bulk CSV Import
+                </a>
+            </div>
+        </header>
+
+        <section class="app-content">
+            <% if (error) { %>
+                <div class="alert alert-error" role="alert">
+                    <span><%= error %></span>
+                </div>
+            <% } %>
+
+            <% if (success) { %>
+                <div class="alert alert-success" role="alert">
+                    <span><%= success %></span>
+                </div>
+            <% } %>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Register New Student</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+                            Password will be automatically hashed with salted bcrypt encryption
+                        </p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form action="/admin/students" method="POST" autocomplete="off">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="student_id" class="form-label">Student ID</label>
+                                <input 
+                                    type="text" 
+                                    id="student_id" 
+                                    name="student_id" 
+                                    class="form-control" 
+                                    placeholder="e.g. STU102" 
+                                    required
+                                >
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="dob" class="form-label">Date of Birth (DOB)</label>
+                                <input 
+                                    type="date" 
+                                    id="dob" 
+                                    name="dob" 
+                                    class="form-control" 
+                                    placeholder="YYYY-MM-DD"
+                                >
+                            </div>
+
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="password" class="form-label">Initial Password</label>
+                                <input 
+                                    type="password" 
+                                    id="password" 
+                                    name="password" 
+                                    class="form-control" 
+                                    placeholder="Enter initial password" 
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; display: flex; justify-content: flex-end;">
+                            <button type="submit" class="btn btn-primary">
+                                Create Student Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Registered Students</h2>
+                    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+                        <%= students.length %> students registered
+                    </span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <% if (students.length === 0) { %>
+                        <div style="text-align: center; padding: 48px 24px; color: var(--text-muted);">
+                            No students registered yet. Create your first student account using the form above.
+                        </div>
+                    <% } else { %>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 65px;">S.No</th>
+                                        <th>Student ID / User ID</th>
+                                        <th>Date of Birth</th>
+                                        <th>Role</th>
+                                        <th>Registration Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% students.forEach((s, index) => { %>
+                                        <tr>
+                                            <td><strong><%= index + 1 %></strong></td>
+                                            <td><strong><%= s.student_id || s.user_id %></strong></td>
+                                            <td style="color: var(--text-secondary);"><%= s.dob || 'Not specified' %></td>
+                                            <td>
+                                                <span class="badge badge-open">Student</span>
+                                            </td>
+                                            <td style="font-size: 0.8125rem; color: var(--text-muted);">
+                                                <%= s.created_at %>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<%- include('../partials/footer') %>

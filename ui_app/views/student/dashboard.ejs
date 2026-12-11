@@ -1,0 +1,202 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+    <aside class="app-sidebar">
+        <div class="sidebar-header">
+            <span class="brand-title">Hostel Portal</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/student/dashboard" class="nav-link active">Dashboard</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="user-avatar">S</div>
+                <div class="user-meta">
+                    <div class="user-meta-name"><%= user.username %></div>
+                    <div class="user-meta-role">Student ID: <%= user.studentId %></div>
+                </div>
+            </div>
+            <a href="/logout" class="btn btn-outline btn-sm btn-block" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);">Sign Out</a>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <header class="app-topbar">
+            <div>
+                <h1 class="page-title">Student Dashboard</h1>
+            </div>
+            <div>
+                <span class="badge badge-role">Logged in as <%= user.studentId %></span>
+            </div>
+        </header>
+
+        <section class="app-content">
+            <% if (error) { %>
+                <div class="alert alert-error" role="alert">
+                    <span><%= error %></span>
+                </div>
+            <% } %>
+
+            <% if (success) { %>
+                <div class="alert alert-success" role="alert">
+                    <span><%= success %></span>
+                </div>
+            <% } %>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Complaints</div>
+                    <div class="stat-value"><%= stats.total %></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Pending / Open</div>
+                    <div class="stat-value" style="color: var(--color-warning-600);"><%= stats.open %></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Resolved</div>
+                    <div class="stat-value" style="color: var(--color-success-600);"><%= stats.resolved %></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Submit Complaint</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+                            Department routing is handled automatically by our offline NLP classifier
+                        </p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form action="/student/complaints" method="POST" id="complaintForm">
+                        <div class="form-group">
+                            <label for="complaint_text" class="form-label">Describe your issue in detail</label>
+                            <textarea 
+                                id="complaint_text" 
+                                name="complaint_text" 
+                                class="form-control" 
+                                placeholder="Describe the problem clearly (e.g. The fan in room 204 is not working, or The bathroom tap is leaking continuously)..." 
+                                required
+                                minlength="5"
+                                maxlength="1000"
+                                rows="3"
+                            ></textarea>
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; flex-wrap: wrap; gap: 6px;">
+                                <span style="font-size: 0.775rem; color: var(--text-muted);">
+                                    Automated complaint routing powered by offline NLP Machine Learning classifier
+                                </span>
+                                <span id="charCounter" style="font-size: 0.775rem; color: var(--text-muted);">
+                                    0 / 1000 characters (minimum 5)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end;">
+                            <button type="submit" id="submitBtn" class="btn btn-primary">
+                                Submit Complaint
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">My Complaints History</h2>
+                    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+                        <%= complaints.length %> records found
+                    </span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <% if (complaints.length === 0) { %>
+                        <div style="text-align: center; padding: 48px 24px;">
+                            <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-primary); margin-bottom: 6px;">
+                                No complaints yet
+                            </div>
+                            <p style="font-size: 0.875rem; color: var(--text-muted); max-width: 420px; margin: 0 auto;">
+                                Submit your first complaint above and track its progress and department remarks here in real-time.
+                            </p>
+                        </div>
+                    <% } else { %>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 70px;">ID</th>
+                                        <th>Complaint Description</th>
+                                        <th style="width: 140px;">Predicted Dept</th>
+                                        <th style="width: 110px;">Status</th>
+                                        <th>Department Remarks</th>
+                                        <th style="width: 170px;">Date Submitted</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% complaints.forEach(c => { %>
+                                        <tr>
+                                            <td><strong>#<%= c.id %></strong></td>
+                                            <td style="max-width: 340px; word-break: break-word;">
+                                                <div><%= c.complaint_text %></div>
+                                                <% if (c.status !== 'Resolved' && c.admin_feedback) { %>
+                                                    <div style="margin-top: 8px; padding: 8px 12px; background: #fffbeb; border: 1px solid #fde68a; border-left: 3px solid #d97706; border-radius: var(--radius-sm); font-size: 0.8125rem;">
+                                                        <div style="font-weight: 600; color: #92400e; margin-bottom: 2px;">
+                                                            Admin Reopen Feedback:
+                                                        </div>
+                                                        <div style="color: #78350f; line-height: 1.4;"><%= c.admin_feedback %></div>
+                                                    </div>
+                                                <% } %>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-dept" data-dept="<%= c.department_name %>"><%= c.department_name %></span>
+                                            </td>
+                                            <td>
+                                                <span class="badge <%= c.status === 'Resolved' ? 'badge-resolved' : 'badge-open' %>">
+                                                    <%= c.status %>
+                                                </span>
+                                            </td>
+                                            <td class="remark-cell <%= c.remark ? 'has-remark' : '' %>">
+                                                <%= c.remark ? c.remark : 'Awaiting inspection' %>
+                                            </td>
+                                            <td style="font-size: 0.8125rem; color: var(--text-muted);">
+                                                <%= c.created_at %>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const complaintForm = document.getElementById('complaintForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const textArea = document.getElementById('complaint_text');
+    const charCounter = document.getElementById('charCounter');
+
+    if (textArea && charCounter) {
+        textArea.addEventListener('input', () => {
+            const len = textArea.value.trim().length;
+            charCounter.textContent = `${len} / 1000 characters (minimum 5)`;
+            if (len < 5) {
+                charCounter.style.color = 'var(--color-warning-600)';
+            } else {
+                charCounter.style.color = 'var(--text-muted)';
+            }
+        });
+    }
+
+    if (complaintForm && submitBtn) {
+        complaintForm.addEventListener('submit', () => {
+            submitBtn.textContent = 'Analyzing & Routing...';
+            setTimeout(() => {
+                submitBtn.disabled = true;
+            }, 10);
+        });
+    }
+</script>
+
+<%- include('../partials/footer') %>

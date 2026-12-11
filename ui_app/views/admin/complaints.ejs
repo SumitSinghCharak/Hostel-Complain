@@ -1,0 +1,262 @@
+<%- include('../partials/header') %>
+
+<div class="app-layout">
+    <aside class="app-sidebar">
+        <div class="sidebar-header">
+            <span class="brand-title">Hostel Admin</span>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+            <a href="/admin/complaints" class="nav-link active">Complaints</a>
+            <a href="/admin/students" class="nav-link">Students</a>
+            <a href="/admin/departments" class="nav-link">Departments</a>
+            <a href="/admin/students/import" class="nav-link">CSV Import</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="user-avatar" style="background-color: #dc2626;">A</div>
+                <div class="user-meta">
+                    <div class="user-meta-name"><%= user.username %></div>
+                    <div class="user-meta-role">Role: <%= user.role %></div>
+                </div>
+            </div>
+            <a href="/logout" class="btn btn-outline btn-sm btn-block" style="color: #cbd5e1; border-color: rgba(255,255,255,0.2);">Sign Out</a>
+        </div>
+    </aside>
+
+    <main class="app-main">
+        <header class="app-topbar">
+            <div>
+                <h1 class="page-title">Complaint Monitoring</h1>
+            </div>
+            <div>
+                <span class="badge badge-role">System Audit</span>
+            </div>
+        </header>
+
+        <section class="app-content">
+            <% if (error) { %>
+                <div class="alert alert-error" role="alert">
+                    <span><%= error %></span>
+                </div>
+            <% } %>
+
+            <% if (success) { %>
+                <div class="alert alert-success" role="alert">
+                    <span><%= success %></span>
+                </div>
+            <% } %>
+
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-body" style="padding: 16px 20px;">
+                    <form action="/admin/complaints" method="GET" style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center;">
+                        <input 
+                            type="text" 
+                            name="search" 
+                            class="form-control" 
+                            placeholder="Search by Student ID or complaint details..." 
+                            value="<%= searchQuery %>"
+                            style="flex: 1; min-width: 240px; max-width: 380px;"
+                        >
+                        <select name="department" class="form-control" style="width: 170px;" onchange="this.form.submit()">
+                            <option value="All" <%= currentDept === 'All' ? 'selected' : '' %>>All Departments</option>
+                            <% allowedDepartments.forEach(d => { %>
+                                <option value="<%= d %>" <%= currentDept === d ? 'selected' : '' %>><%= d %></option>
+                            <% }) %>
+                        </select>
+                        <select name="status" class="form-control" style="width: 140px;" onchange="this.form.submit()">
+                            <option value="All" <%= currentStatus === 'All' ? 'selected' : '' %>>All Statuses</option>
+                            <option value="Open" <%= currentStatus === 'Open' ? 'selected' : '' %>>Open Only</option>
+                            <option value="Resolved" <%= currentStatus === 'Resolved' ? 'selected' : '' %>>Resolved Only</option>
+                        </select>
+                        <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+                        <% if (searchQuery || currentDept !== 'All' || currentStatus !== 'All') { %>
+                            <a href="/admin/complaints" class="btn btn-outline btn-sm">Reset</a>
+                        <% } %>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">All System Complaints</h2>
+                        <p style="font-size: 0.8125rem; color: var(--text-muted); margin-top: 2px;">
+                            Admin can reopen resolved complaints. Admins cannot resolve complaints.
+                        </p>
+                    </div>
+                    <span style="font-size: 0.8125rem; color: var(--text-muted);">
+                        <%= complaints.length %> records found
+                    </span>
+                </div>
+                <div class="card-body" style="padding: 0;">
+                    <% if (complaints.length === 0) { %>
+                        <div style="text-align: center; padding: 48px 24px;">
+                            <div style="font-weight: 600; font-size: 1.05rem; color: var(--text-primary); margin-bottom: 6px;">
+                                No complaints found
+                            </div>
+                            <p style="font-size: 0.875rem; color: var(--text-muted); max-width: 420px; margin: 0 auto;">
+                                There are no records matching your query criteria.
+                            </p>
+                            <% if (searchQuery || currentDept !== 'All' || currentStatus !== 'All') { %>
+                                <div style="margin-top: 16px;">
+                                    <a href="/admin/complaints" class="btn btn-outline btn-sm">Clear All Filters</a>
+                                </div>
+                            <% } %>
+                        </div>
+                    <% } else { %>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 65px;">ID</th>
+                                        <th style="width: 110px;">Student ID</th>
+                                        <th>Complaint Description</th>
+                                        <th style="width: 130px;">Department</th>
+                                        <th style="width: 100px;">Status</th>
+                                        <th>Department Remarks</th>
+                                        <th style="width: 160px;">Date</th>
+                                        <th style="width: 120px; text-align: right;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% complaints.forEach(c => { %>
+                                        <tr>
+                                            <td><strong>#<%= c.id %></strong></td>
+                                            <td><code><%= c.student_id %></code></td>
+                                            <td style="max-width: 300px; word-break: break-word;">
+                                                <%= c.complaint_text %>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-dept" data-dept="<%= c.department_name %>"><%= c.department_name %></span>
+                                            </td>
+                                            <td>
+                                                <span class="badge <%= c.status === 'Resolved' ? 'badge-resolved' : 'badge-open' %>">
+                                                    <%= c.status %>
+                                                </span>
+                                            </td>
+                                            <td class="remark-cell <%= c.remark ? 'has-remark' : '' %>">
+                                                <%= c.remark || 'No remark added' %>
+                                                <% if (c.status !== 'Resolved' && c.admin_feedback) { %>
+                                                    <div style="margin-top: 6px; padding: 5px 8px; background: rgba(245, 158, 11, 0.1); border-left: 3px solid var(--color-warning-600); border-radius: 4px; font-size: 0.75rem; color: #92400e;">
+                                                        <strong>Admin Reopen Note:</strong> <%= c.admin_feedback %>
+                                                    </div>
+                                                <% } %>
+                                            </td>
+                                            <td style="font-size: 0.8125rem; color: var(--text-muted);">
+                                                <%= c.created_at %>
+                                                <% if (c.resolved_at) { %>
+                                                    <div style="color: var(--color-success-700); font-size: 0.725rem;">
+                                                        Resolved: <%= c.resolved_at %>
+                                                    </div>
+                                                <% } %>
+                                            </td>
+                                            <td style="text-align: right;">
+                                                <% if (c.status === 'Resolved') { %>
+                                                    <button 
+                                                        type="button" 
+                                                        class="btn btn-outline btn-sm btn-reopen"
+                                                        style="border-color: var(--color-warning-600); color: var(--color-warning-700);"
+                                                        data-id="<%= c.id %>"
+                                                        data-text="<%= c.complaint_text %>"
+                                                        data-feedback="<%= c.admin_feedback || '' %>"
+                                                    >
+                                                        Reopen
+                                                    </button>
+                                                <% } else { %>
+                                                    <span style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">
+                                                        Open
+                                                    </span>
+                                                <% } %>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                </tbody>
+                            </table>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="reopenModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(2px); z-index: 1000; align-items: center; justify-content: center;">
+    <div style="background: #ffffff; border-radius: var(--radius-lg); width: 100%; max-width: 480px; box-shadow: var(--shadow-xl); border: 1px solid var(--border-color); overflow: hidden;">
+        <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary);">Reopen Complaint</h3>
+            <button type="button" onclick="closeReopenModal()" style="background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-muted);">&times;</button>
+        </div>
+        <form id="reopenForm" method="POST" action="">
+            <div style="padding: 24px;">
+                <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 14px;">
+                    This will change the complaint status back to <strong>Open</strong> and return it to the department queue. Provide feedback explaining why this complaint is being reopened.
+                </p>
+                <div style="background: var(--color-slate-50); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); font-size: 0.8125rem; margin-bottom: 16px;">
+                    <strong>Target Complaint:</strong> <span id="modalReopenText"></span>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="admin_feedback" class="form-label" style="font-weight: 600;">
+                        Reopen Reason / Feedback <span style="color: var(--color-danger-600);">*</span>
+                    </label>
+                    <textarea 
+                        id="admin_feedback" 
+                        name="admin_feedback" 
+                        class="form-control" 
+                        rows="3" 
+                        placeholder="Explain why this complaint was reopened (e.g. Student reported the issue persists, repairs need re-inspection)..." 
+                        required
+                    ></textarea>
+                    <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; display: block;">
+                        This feedback will be visible directly to the student in their Complaint Details.
+                    </span>
+                </div>
+            </div>
+            <div style="padding: 16px 24px; background: var(--color-slate-50); border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeReopenModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm" style="background-color: var(--color-warning-600); border-color: var(--color-warning-600);">Save Feedback & Reopen</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openReopenModal(id, text, feedback) {
+        const modal = document.getElementById('reopenModal');
+        const form = document.getElementById('reopenForm');
+        const textSpan = document.getElementById('modalReopenText');
+        const feedbackInput = document.getElementById('admin_feedback');
+
+        form.action = `/admin/complaints/${id}/reopen`;
+        textSpan.textContent = text || '';
+        if (feedbackInput) {
+            feedbackInput.value = feedback || '';
+        }
+
+        modal.style.display = 'flex';
+        if (feedbackInput) {
+            setTimeout(() => feedbackInput.focus(), 50);
+        }
+    }
+
+    function closeReopenModal() {
+        document.getElementById('reopenModal').style.display = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.btn-reopen').forEach(btn => {
+            btn.addEventListener('click', () => {
+                openReopenModal(btn.dataset.id, btn.dataset.text, btn.dataset.feedback);
+            });
+        });
+    });
+
+    window.addEventListener('click', (e) => {
+        const modal = document.getElementById('reopenModal');
+        if (e.target === modal) {
+            closeReopenModal();
+        }
+    });
+</script>
+
+<%- include('../partials/footer') %>
